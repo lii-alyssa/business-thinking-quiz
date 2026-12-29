@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b45">
+<title>你的商业思维是哪一型？</title>
+<style>
+:root{--navy:#142b45;--blue:#315d83;--ink:#1d2935;--muted:#687786;--paper:#f4f7fa;--line:#dce4eb;--gold:#d8ad67}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(100% - 28px,680px);margin:28px auto 48px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,38px);box-shadow:0 12px 36px rgba(20,43,69,.07)}
+.kicker{font-size:12px;letter-spacing:.16em;color:var(--blue);font-weight:700}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.2;margin:14px 0 12px;color:var(--navy)}
+.lead{font-size:15px;line-height:1.8;color:var(--muted);margin:0 0 26px}
+.hero{background:linear-gradient(135deg,#142b45,#315d83);border-radius:16px;padding:24px;color:white;margin:22px 0}
+.hero small{color:#dce8f2;letter-spacing:.08em}
+.hero strong{display:block;font-size:24px;margin:10px 0}
+.hero p{color:#e7eef5;line-height:1.7;margin:0;font-size:14px}
+button{font:inherit;cursor:pointer}
+.primary{border:0;border-radius:12px;background:var(--navy);color:white;padding:14px 20px;font-weight:650;width:100%;transition:.15s}
+.primary:hover{background:var(--blue)}
+.secondary{border:1px solid var(--line);background:white;color:var(--navy);border-radius:12px;padding:12px 16px;width:100%;margin-top:10px}
+.progress-row{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px}
+.track{height:6px;background:#e8edf2;border-radius:99px;overflow:hidden;margin-bottom:28px}
+.fill{height:100%;width:0;background:var(--gold);transition:width .2s}
+.question{font-size:23px;line-height:1.45;color:var(--navy);font-weight:700;margin:0 0 22px}
+.options{display:grid;gap:11px}
+.option{border:1px solid var(--line);background:#fff;border-radius:14px;text-align:left;padding:16px;line-height:1.55;color:var(--ink);transition:.15s}
+.option:hover{border-color:var(--blue);background:#f7fafc}
+.option.selected{border:2px solid var(--blue);background:#eef4f8;padding:15px}
+.nav{display:flex;gap:10px;margin-top:24px}
+.nav button{flex:1}
+.result-type{display:inline-block;padding:7px 11px;border-radius:99px;background:#edf3f7;color:var(--blue);font-size:13px;font-weight:700}
+.result-title{font-size:30px;color:var(--navy);margin:14px 0}
+.result-copy{font-size:15px;line-height:1.9;color:#465563}
+.quote{border-left:3px solid var(--gold);padding:10px 0 10px 16px;margin:22px 0;color:var(--navy);font-weight:650}
+.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:20px}
+.hidden{display:none}
+footer{text-align:center;color:#8a97a3;font-size:12px;margin-top:18px}
+@media(max-width:480px){.wrap{margin-top:14px}.card{border-radius:18px}.question{font-size:21px}.hero{padding:20px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card" id="intro">
+    <div class="kicker">BUSINESS THINKING QUIZ · 01</div>
+    <h1>你的商业思维<br>是哪一型？</h1>
+    <p class="lead">7道生活化商业情境题，看看你面对市场、品牌、投资和团队决策时，习惯从哪里开始思考。</p>
+    <div class="hero">
+      <small>3—5 MINUTES · NO RIGHT OR WRONG</small>
+      <strong>从日常选择，发现你的思考习惯。</strong>
+      <p>这是一份轻松的商业思维趣味画像，不是专业能力测评，也不代表职业能力高低。</p>
+    </div>
+    <button class="primary" id="start">开始测试</button>
+    <p class="note">测试无需填写姓名或联系方式。完成后，你可以查看自己的结果。</p>
+  </section>
+
+  <section class="card hidden" id="quiz">
+    <div class="progress-row"><span id="step">第1题 / 共7题</span><span id="pct">14%</span></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <h2 class="question" id="question"></h2>
+    <div class="options" id="options"></div>
+    <div class="nav">
+      <button class="secondary" id="back">上一题</button>
+      <button class="primary" id="next" disabled>下一题</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="result">
+    <div class="kicker">YOUR BUSINESS THINKING PROFILE</div>
+    <span class="result-type" id="type-label"></span>
+    <h2 class="result-title" id="type-name"></h2>
+    <div class="result-copy" id="description"></div>
+    <div class="quote" id="quote"></div>
+    <p class="note">这份结果仅用于趣味探索，反映的是本次答题中的选择倾向，不是专业测评或职业能力结论。</p>
+    <button class="primary" id="share">分享我的结果</button>
+    <button class="secondary" id="restart">再测一次</button>
+  </section>
+  <footer>商业思维趣味测试 · 第一版体验原型</footer>
+</main>
+<script>
+const questions = [
+ {q:"你和朋友开了一家虚拟奶茶店，第一天生意不太好，你会先做什么？",a:[
+  ["看看竞争对手最近做了什么活动","market"],
+  ["观察顾客喜欢什么口味和包装","insight"],
+  ["算算成本、定价和每天要卖多少杯","data"],
+  ["先推出一个新活动，快速试试看","action"]]},
+ {q:"你看到一个最近突然走红的新消费品牌，最想知道什么？",a:[
+  ["它为什么突然受到大家欢迎？","insight"],
+  ["它的竞争对手和市场位置如何？","market"],
+  ["它的销售额、利润和增长是否真实？","data"],
+  ["如果我来做，能不能快速复制一个创意？","action"]]},
+ {q:"如果团队要参加一场商业比赛，你最愿意承担哪项任务？",a:[
+  ["研究案例，寻找关键机会","market"],
+  ["设计用户调研，理解消费者","insight"],
+  ["整理数据，搭建分析模型","data"],
+  ["推进分工，完成方案和展示","action"]]},
+ {q:"朋友准备投资一家新开的咖啡店，你最想先了解什么？",a:[
+  ["周边市场和竞争店铺情况","market"],
+  ["目标顾客是谁，为什么会来？","insight"],
+  ["预计投入多少，多久能回本？","data"],
+  ["现在能做什么测试，验证客流？","action"]]},
+ {q:"你在网上看到一家公司公布了漂亮的业绩，你通常会怎么做？",a:[
+  ["看看它所在行业最近发生了什么","market"],
+  ["了解它的产品和客户是否真的受欢迎","insight"],
+  ["找找财务数据，验证业绩表现","data"],
+  ["研究它接下来可能采取什么行动","action"]]},
+ {q:"假设你有一个周末，可以深入研究一个商业话题，你会选择？",a:[
+  ["一个行业未来会出现哪些新机会？","market"],
+  ["消费者为什么喜欢某个品牌？","insight"],
+  ["一家企业到底是怎么赚钱的？","data"],
+  ["怎样把一个商业想法变成实际项目？","action"]]},
+ {q:"一次小组讨论中，大家对方案意见不一致，你更可能怎么做？",a:[
+  ["分析每个方案的长期价值","market"],
+  ["回到用户需求，看看谁更理解顾客","insight"],
+  ["列出数据和依据，比较方案","data"],
+  ["先做一个小实验，用结果推动讨论","action"]]}
+];
+const profiles = {
+ market:{name:"商业策略分析型",tag:"善于看市场与寻找机会",quote:"先看清市场，再决定哪片领域值得开路。",desc:"你习惯从竞争格局、行业变化和长期价值中寻找线索。比起只关注眼前热度，你更愿意先理解一件事发生的背景，再判断机会在哪里。"},
+ insight:{name:"市场洞察型",tag:"善于理解用户与需求",quote:"理解人们为什么选择，才能理解商业为什么发生。",desc:"你容易关注消费者的感受、偏好和真实需求。你会想知道一个产品为什么被喜欢，也愿意从用户视角重新审视商业问题。"},
+ data:{name:"数据逻辑分析型",tag:"善于用数据验证判断",quote:"让判断有依据，让想法经得起数字检验。",desc:"你倾向于把问题拆开，用成本、收益、数据和证据来判断。面对看起来很好的机会，你会进一步确认它是否真的可行。"},
+ action:{name:"行动实践型",tag:"善于尝试与推动落地",quote:"先迈出一步，在行动中找到答案。",desc:"你喜欢把想法变成具体行动，通过尝试、反馈和调整推进事情。面对不确定的问题，你往往愿意先做一个小实验，再根据结果继续优化。"}
+};
+let current=0, answers=Array(questions.length).fill(null);
+const $=id=>document.getElementById(id);
+function show(id){["intro","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function render(){
+ const item=questions[current];
+ $("step").textContent=`第${current+1}题 / 共${questions.length}题`;
+ $("pct").textContent=`${Math.round((current+1)/questions.length*100)}%`;
+ $("fill").style.width=`${(current+1)/questions.length*100}%`;
+ $("question").textContent=item.q;
+ $("options").innerHTML="";
+ item.a.forEach(([label,key],i)=>{
+  const b=document.createElement("button");b.className="option"+(answers[current]===i?" selected":"");b.textContent=label;
+  b.onclick=()=>{answers[current]=i;renderOptions();};$("options").appendChild(b);
+ });
+ $("back").style.visibility=current===0?"hidden":"visible";
+ $("next").textContent=current===questions.length-1?"查看结果":"下一题";
+ $("next").disabled=answers[current]===null;
+}
+function renderOptions(){
+ [...$("options").children].forEach((b,i)=>b.classList.toggle("selected",answers[current]===i));
+ $("next").disabled=answers[current]===null;
+}
+function finish(){
+ const scores={market:0,insight:0,data:0,action:0};
+ answers.forEach((choice,i)=>scores[questions[i].a[choice][1]]++);
+ const winner=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
+ const p=profiles[winner];
+ $("type-label").textContent=p.tag;$("type-name").textContent=p.name;
+ $("description").textContent=p.desc;$("quote").textContent="“"+p.quote+"”";
+ show("result");
+}
+$("start").onclick=()=>{current=0;show("quiz");render();};
+$("back").onclick=()=>{if(current>0){current--;render();}};
+$("next").onclick=()=>{if(answers[current]===null)return;if(current<questions.length-1){current++;render();}else finish();};
+$("restart").onclick=()=>{answers=Array(questions.length).fill(null);current=0;show("quiz");render();};
+$("share").onclick=async()=>{
+ const text=`我的商业思维测试结果是：${$("type-name").textContent}。${$("quote").textContent}`;
+ if(navigator.share){try{await navigator.share({title:"我的商业思维画像",text});}catch(e){}}
+ else if(navigator.clipboard){try{await navigator.clipboard.writeText(text);$("share").textContent="结果文案已复制";}catch(e){$("share").textContent="请手动截图分享";}}
+ else {$("share").textContent="请截图分享你的结果";}
+};
+</script>
+</body>
+</html>
